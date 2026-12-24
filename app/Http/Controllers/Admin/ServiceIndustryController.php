@@ -14,36 +14,31 @@ class ServiceIndustryController extends Controller
 {
     public function index(): View
     {
-        $services = Service::orderBy('sort_order')->get();
-        $industries = Industry::orderBy('sort_order')->get();
+        $services = Service::orderBy('sort_order')->orderBy('id')->get();
+        $industries = Industry::orderBy('sort_order')->orderBy('id')->get();
 
         return view('admin.services-industries.index', compact('services', 'industries'));
     }
 
     public function storeService(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'number' => ['required', 'string', 'max:10'],
-            'title' => ['required', 'string', 'max:150'],
-            'description' => ['nullable', 'string'],
-            'icon' => ['nullable', 'string', 'max:60'],
-            'sort_order' => ['integer'],
-        ]);
+        $data = $this->validateService($request);
+        $data['slug'] = $this->uniqueServiceSlug($data['title']);
         $data['is_active'] = true;
         Service::create($data);
 
         return redirect()->route('admin.services-industries.index')->with('success', 'Service added.');
     }
 
+    public function editService(Service $service): View
+    {
+        return view('admin.services-industries.edit-service', compact('service'));
+    }
+
     public function updateService(Request $request, Service $service): RedirectResponse
     {
-        $data = $request->validate([
-            'number' => ['required', 'string', 'max:10'],
-            'title' => ['required', 'string', 'max:150'],
-            'description' => ['nullable', 'string'],
-            'icon' => ['nullable', 'string', 'max:60'],
-            'sort_order' => ['integer'],
-        ]);
+        $data = $this->validateService($request);
+        $data['slug'] = $this->uniqueServiceSlug($data['title'], $service->id);
         $data['is_active'] = $request->boolean('is_active');
         $service->update($data);
 
@@ -67,6 +62,11 @@ class ServiceIndustryController extends Controller
         return redirect()->route('admin.services-industries.index')->with('success', 'Industry added.');
     }
 
+    public function editIndustry(Industry $industry): View
+    {
+        return view('admin.services-industries.edit-industry', compact('industry'));
+    }
+
     public function updateIndustry(Request $request, Industry $industry): RedirectResponse
     {
         $data = $this->validateIndustry($request);
@@ -77,12 +77,48 @@ class ServiceIndustryController extends Controller
         return redirect()->route('admin.services-industries.index')->with('success', 'Industry updated.');
     }
 
+    private function validateService(Request $request): array
+    {
+        $data = $request->validate([
+            'number' => ['required', 'string', 'max:10'],
+            'title' => ['required', 'string', 'max:150'],
+            'description' => ['nullable', 'string'],
+            'image_file' => ['nullable', 'image', 'max:4096'],
+            'image_url' => ['nullable', 'string', 'max:500'],
+            'sort_order' => ['integer'],
+        ]);
+
+        if ($imagePath = $this->uploadFile($request, 'image_file', 'services')) {
+            $data['image'] = $imagePath;
+        }
+
+        unset($data['image_file']);
+
+        return $data;
+    }
+
+    private function uniqueServiceSlug(string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'service';
+        $slug = $base;
+        $counter = 2;
+
+        while (Service::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = "{$base}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
+    }
+
     private function validateIndustry(Request $request): array
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string'],
+            'recommended_equipment' => ['nullable', 'string', 'max:255'],
             'image_file' => ['nullable', 'image', 'max:4096'],
+            'image_url' => ['nullable', 'string', 'max:500'],
             'sort_order' => ['integer'],
         ]);
 
@@ -102,4 +138,3 @@ class ServiceIndustryController extends Controller
         return redirect()->route('admin.services-industries.index')->with('success', 'Industry deleted.');
     }
 }
-

@@ -86,6 +86,10 @@
             </a>
 
             <div class="pt-3 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Customers</div>
+            <a href="{{ route('admin.orders.index') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-md transition {{ request()->routeIs('admin.orders.*') ? 'bg-[#E46A2A] text-white font-medium' : 'text-gray-300 hover:bg-white/10' }}">
+                <span>Orders</span>
+            </a>
             <a href="{{ route('admin.users.index') }}"
                class="flex items-center gap-3 px-3 py-2 rounded-md transition {{ request()->routeIs('admin.users.*') ? 'bg-[#E46A2A] text-white font-medium' : 'text-gray-300 hover:bg-white/10' }}">
                 <span>Registered Users</span>

@@ -9,8 +9,11 @@ class Service extends Model
     protected $fillable = [
         'number',
         'title',
+        'slug',
         'description',
         'icon',
+        'image',
+        'image_url',
         'is_active',
         'sort_order',
     ];

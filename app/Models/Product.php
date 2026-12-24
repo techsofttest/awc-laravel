@@ -16,6 +16,7 @@ class Product extends Model
         'code',
         'price',
         'image',
+        'image_url',
         'description',
         'overview',
         'key_attributes',

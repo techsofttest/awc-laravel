@@ -10,7 +10,9 @@ class Industry extends Model
         'title',
         'slug',
         'description',
+        'recommended_equipment',
         'image',
+        'image_url',
         'is_active',
         'sort_order',
     ];

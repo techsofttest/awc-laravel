@@ -88,6 +88,7 @@ class ProductController extends Controller
             'category_id' => ['nullable', 'exists:categories,id'],
             'brand_id' => ['nullable', 'exists:brands,id'],
             'image_file' => ['nullable', 'image', 'max:4096'],
+            'image_url' => ['nullable', 'string', 'max:500'],
             'description' => ['nullable', 'string'],
             'overview' => ['nullable', 'string'],
             'capacity' => ['nullable', 'string', 'max:120'],

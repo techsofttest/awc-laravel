@@ -199,6 +199,15 @@ class FrontendApiController extends Controller
         return response()->json(['status' => 'success', 'data' => $services]);
     }
 
+    public function serviceShow(string $idOrSlug): JsonResponse
+    {
+        $service = Service::where('is_active', true)
+            ->where(fn ($q) => $q->where('id', $idOrSlug)->orWhere('slug', $idOrSlug))
+            ->firstOrFail();
+
+        return response()->json(['status' => 'success', 'data' => $service]);
+    }
+
     public function industries(): JsonResponse
     {
         $industries = Industry::where('is_active', true)->orderBy('sort_order')->get();

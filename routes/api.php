@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\FrontendApiController;
+use App\Http\Controllers\Api\V1\OrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -30,6 +31,11 @@ Route::prefix('v1')->group(function () {
         Route::delete('/', [CartController::class, 'clear']);
     });
 
+    // Checkout Orders
+    Route::get('/my-orders', [OrderController::class, 'myOrders']);
+    Route::post('/orders', [OrderController::class, 'store']);
+    Route::get('/orders/{reference}', [OrderController::class, 'show']);
+
     Route::get('/home', [FrontendApiController::class, 'home']);
     Route::get('/banners', [FrontendApiController::class, 'banners']);
     Route::get('/settings', [FrontendApiController::class, 'settings']);
@@ -42,6 +48,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/categories', [FrontendApiController::class, 'categories']);
     Route::get('/brands', [FrontendApiController::class, 'brands']);
     Route::get('/services', [FrontendApiController::class, 'services']);
+    Route::get('/services/{idOrSlug}', [FrontendApiController::class, 'serviceShow']);
     Route::get('/industries', [FrontendApiController::class, 'industries']);
     Route::get('/news', [FrontendApiController::class, 'news']);
     Route::get('/news/{idOrSlug}', [FrontendApiController::class, 'newsShow']);

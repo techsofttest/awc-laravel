@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CmsSectionController;
 use App\Http\Controllers\Admin\InquiryController;
 use App\Http\Controllers\Admin\NewsController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ServiceIndustryController;
 use App\Http\Controllers\Admin\SiteSettingController;
@@ -55,12 +56,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Registered Users (non-admin)
         Route::resource('users', UserController::class)->only(['index', 'destroy']);
 
+        // Customer Orders
+        Route::resource('orders', AdminOrderController::class)->only(['index', 'show', 'update']);
+
         // Services & Industries
         Route::get('/services-industries', [ServiceIndustryController::class, 'index'])->name('services-industries.index');
         Route::post('/services', [ServiceIndustryController::class, 'storeService'])->name('services.store');
+        Route::get('/services/{service}/edit', [ServiceIndustryController::class, 'editService'])->name('services.edit');
         Route::put('/services/{service}', [ServiceIndustryController::class, 'updateService'])->name('services.update');
         Route::delete('/services/{service}', [ServiceIndustryController::class, 'destroyService'])->name('services.destroy');
         Route::post('/industries', [ServiceIndustryController::class, 'storeIndustry'])->name('industries.store');
+        Route::get('/industries/{industry}/edit', [ServiceIndustryController::class, 'editIndustry'])->name('industries.edit');
         Route::put('/industries/{industry}', [ServiceIndustryController::class, 'updateIndustry'])->name('industries.update');
         Route::delete('/industries/{industry}', [ServiceIndustryController::class, 'destroyIndustry'])->name('industries.destroy');
 

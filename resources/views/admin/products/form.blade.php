@@ -245,22 +245,29 @@
                     </div>
                     <div class="p-6 space-y-4">
                         <div class="border border-dashed border-gray-300 rounded-lg p-4 bg-gray-50/60 flex flex-col items-center justify-center text-center min-h-[160px]">
+                            @php $previewSrc = $product->image ?: $product->image_url; @endphp
                             <img id="product_image_preview"
-                                 src="{{ $product->image ?? '' }}"
+                                 src="{{ $previewSrc ?? '' }}"
                                  alt="{{ $product->name }}"
-                                 class="{{ $product->image ? '' : 'hidden' }} max-h-36 object-contain rounded mb-2">
-                            <div id="product_image_preview_empty" class="{{ $product->image ? 'hidden' : '' }} text-xs text-gray-400">
+                                 class="{{ $previewSrc ? '' : 'hidden' }} max-h-36 object-contain rounded mb-2">
+                            <div id="product_image_preview_empty" class="{{ $previewSrc ? 'hidden' : '' }} text-xs text-gray-400">
                                 No image uploaded yet
                             </div>
                             <p id="product_image_preview_name" class="text-xs text-gray-500 truncate max-w-full">
-                                {{ $product->image ? basename($product->image) : 'PNG, JPG or WEBP up to 4MB' }}
+                                {{ $product->image ? basename($product->image) : ($product->image_url ? 'Using fallback link' : 'PNG, JPG or WEBP up to 4MB') }}
                             </p>
                         </div>
                         <label class="block">
-                            <span class="sr-only">Choose product image</span>
+                            <span class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1">Upload Primary Image</span>
                             <input type="file" name="image_file" accept="image/*" data-preview-target="product_image_preview"
                                    class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-md file:border file:border-gray-300 file:text-xs file:font-medium file:bg-white file:text-gray-700 hover:file:bg-gray-50 cursor-pointer">
                         </label>
+                        <div class="pt-2 border-t border-gray-100">
+                            <label class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1">Image Link (Fallback)</label>
+                            <input type="text" name="image_url" value="{{ old('image_url', $product->image_url) }}" placeholder="https://... or /banner/..."
+                                   class="w-full rounded-md border border-gray-300 px-3 py-2 text-xs focus:border-[#E46A2A] focus:outline-none">
+                            <p class="text-[11px] text-gray-400 mt-1">Used automatically if no image file is present.</p>
+                        </div>
                     </div>
                 </div>
 
