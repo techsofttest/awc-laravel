@@ -11,6 +11,8 @@ class Service extends Model
         'title',
         'slug',
         'description',
+        'overview_details',
+        'whats_included',
         'icon',
         'image',
         'image_url',
@@ -20,6 +22,7 @@ class Service extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'whats_included' => 'array',
     ];
 }
 

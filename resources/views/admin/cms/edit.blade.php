@@ -17,7 +17,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('admin.cms.update', $section) }}" enctype="multipart/form-data">
+    <form id="cms_edit_form" method="POST" action="{{ route('admin.cms.update', $section) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -52,8 +52,11 @@
 
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1.5">Description</label>
-                            <textarea name="description" rows="4"
-                                      class="w-full rounded-md border border-gray-300 px-3.5 py-2 text-sm focus:border-[#E46A2A] focus:ring-2 focus:ring-[#E46A2A]/20 focus:outline-none transition">{{ old('description', $section->description) }}</textarea>
+                            <textarea name="description" id="cms_description_input" class="hidden">{{ old('description', $section->description) }}</textarea>
+                            <div class="rounded-md border border-gray-300 overflow-hidden bg-white">
+                                <div id="cms_description_editor" class="min-h-[260px] text-sm">{!! old('description', $section->description) !!}</div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1.5">Supports headings, lists, links, bold/italic formatting, and long-form legal or page content.</p>
                         </div>
                     </div>
                 </div>
@@ -168,4 +171,38 @@
         </div>
     </form>
 </div>
+
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const editorEl = document.getElementById('cms_description_editor');
+    const hiddenInput = document.getElementById('cms_description_input');
+    const formEl = document.getElementById('cms_edit_form');
+    if (!editorEl || !hiddenInput || typeof Quill === 'undefined') return;
+
+    const quill = new Quill(editorEl, {
+        theme: 'snow',
+        modules: {
+            toolbar: [
+                [{ header: [1, 2, 3, false] }],
+                ['bold', 'italic', 'underline', 'strike'],
+                [{ list: 'ordered' }, { list: 'bullet' }],
+                ['blockquote', 'link'],
+                ['clean']
+            ]
+        }
+    });
+
+    const syncDescription = function () {
+        const html = quill.getSemanticHTML ? quill.getSemanticHTML() : quill.root.innerHTML;
+        hiddenInput.value = (quill.getText().trim() === '' && !html.includes('<img')) ? '' : html;
+    };
+
+    quill.on('text-change', syncDescription);
+    if (formEl) {
+        formEl.addEventListener('submit', syncDescription);
+    }
+});
+</script>
 @endsection

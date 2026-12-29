@@ -16,6 +16,8 @@ use App\Models\SiteSetting;
 use App\Models\Video;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class FrontendApiController extends Controller
 {
@@ -68,14 +70,15 @@ class FrontendApiController extends Controller
 
     public function settings(): JsonResponse
     {
-        $settings = SiteSetting::all()->groupBy('group')->map(
+        $all = SiteSetting::all();
+        $settings = $all->groupBy('group')->map(
             fn ($items) => $items->pluck('value', 'key')
         );
 
         return response()->json([
             'status' => 'success',
             'data' => $settings,
-            'flat' => SiteSetting::all()->pluck('value', 'key'),
+            'flat' => $all->pluck('value', 'key'),
         ]);
     }
 
@@ -142,10 +145,12 @@ class FrontendApiController extends Controller
             default => $query->orderBy('sort_order'),
         };
 
+        $products = $query->get();
+
         return response()->json([
             'status' => 'success',
-            'count' => $query->count(),
-            'data' => $query->get(),
+            'count' => $products->count(),
+            'data' => $products,
         ]);
     }
 
@@ -251,6 +256,29 @@ class FrontendApiController extends Controller
         ]);
 
         $inquiry = Inquiry::create($validated);
+
+        $recipient = SiteSetting::where('key', 'contact_email')->value('value')
+            ?: config('mail.from.address');
+
+        if ($recipient && config('mail.mailers.smtp.username')) {
+            try {
+                $body = "New Inquiry / Quote Request from AWC Website\n\n"
+                    . "Name: {$inquiry->name}\n"
+                    . "Email: {$inquiry->email}\n"
+                    . ($inquiry->company ? "Company: {$inquiry->company}\n" : '')
+                    . ($inquiry->phone ? "Phone: {$inquiry->phone}\n" : '')
+                    . ($inquiry->subject ? "Subject: {$inquiry->subject}\n" : '')
+                    . "\nMessage:\n{$inquiry->message}\n";
+
+                Mail::raw($body, function ($mail) use ($recipient, $inquiry) {
+                    $mail->to($recipient)
+                        ->replyTo($inquiry->email, $inquiry->name)
+                        ->subject($inquiry->subject ?: 'New Website Inquiry from ' . $inquiry->name);
+                });
+            } catch (\Throwable $e) {
+                Log::warning('Inquiry email failed: ' . $e->getMessage());
+            }
+        }
 
         return response()->json([
             'status' => 'success',

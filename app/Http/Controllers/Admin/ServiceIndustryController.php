@@ -83,16 +83,24 @@ class ServiceIndustryController extends Controller
             'number' => ['required', 'string', 'max:10'],
             'title' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string'],
+            'overview_details' => ['nullable', 'string'],
+            'whats_included_text' => ['nullable', 'string'],
             'image_file' => ['nullable', 'image', 'max:4096'],
             'image_url' => ['nullable', 'string', 'max:500'],
             'sort_order' => ['integer'],
         ]);
 
+        if (array_key_exists('whats_included_text', $data)) {
+            $lines = preg_split('/\r\n|\r|\n/', (string) $data['whats_included_text']);
+            $items = array_values(array_filter(array_map('trim', $lines ?: []), fn ($v) => $v !== ''));
+            $data['whats_included'] = count($items) > 0 ? $items : null;
+        }
+
         if ($imagePath = $this->uploadFile($request, 'image_file', 'services')) {
             $data['image'] = $imagePath;
         }
 
-        unset($data['image_file']);
+        unset($data['image_file'], $data['whats_included_text']);
 
         return $data;
     }

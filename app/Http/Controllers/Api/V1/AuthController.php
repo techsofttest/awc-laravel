@@ -125,7 +125,7 @@ class AuthController extends Controller
             $sanitizedPhone = preg_replace('/[^0-9]/', '', $data['phone']) ?: Str::random(8);
             $user = User::create([
                 'name' => 'Customer ' . substr($sanitizedPhone, -4),
-                'email' => "phone_{$sanitizedPhone}@users.awc.local",
+                'email' => null,
                 'phone' => $data['phone'],
             ]);
         }
@@ -306,7 +306,7 @@ class AuthController extends Controller
         return [
             'id' => $user->id,
             'name' => $user->name,
-            'email' => $user->email,
+            'email' => $user->email ?? '',
             'company' => $user->company ?? '',
             'phone' => $user->phone ?? '',
             'taxId' => $user->tax_id ?? '',

@@ -50,13 +50,13 @@
                                 <span class="font-medium text-[#25282A]">{{ $user->name }}</span>
                             </div>
                         </td>
-                        <td class="px-6 py-4 text-gray-600">{{ $user->email }}</td>
+                        <td class="px-6 py-4 text-gray-600">{{ $user->email ?: '—' }}</td>
                         <td class="px-6 py-4 text-gray-600">{{ $user->company ?: '—' }}</td>
                         <td class="px-6 py-4 text-gray-600">{{ $user->phone ?: '—' }}</td>
                         <td class="px-6 py-4">
                             @if($user->google_id)
                                 <span class="px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700">Google</span>
-                            @elseif(str_ends_with($user->email, '@users.awc.local'))
+                            @elseif(empty($user->email) || str_ends_with($user->email, '@users.awc.local'))
                                 <span class="px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-700">Mobile OTP</span>
                             @else
                                 <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">Email</span>

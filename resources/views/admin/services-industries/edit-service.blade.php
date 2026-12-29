@@ -42,6 +42,20 @@
                         <textarea name="description" rows="4"
                                   class="w-full rounded-md border border-gray-300 px-3.5 py-2 text-sm focus:border-[#E46A2A] focus:outline-none">{{ old('description', $service->description) }}</textarea>
                     </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1.5">Overview Details</label>
+                        <textarea name="overview_details" rows="4" placeholder="Extended technical &amp; field execution overview..."
+                                  class="w-full rounded-md border border-gray-300 px-3.5 py-2 text-sm focus:border-[#E46A2A] focus:outline-none">{{ old('overview_details', $service->overview_details) }}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1.5">What's Included (one item per line)</label>
+                        @php
+                            $includedLines = old('whats_included_text', is_array($service->whats_included) ? implode("\n", $service->whats_included) : '');
+                        @endphp
+                        <textarea name="whats_included_text" rows="5" placeholder="On-site inspection &amp; mechanical assessment&#10;EN / ISO 9001 safety compliance reporting&#10;Genuine OEM spare parts &amp; calibration"
+                                  class="w-full rounded-md border border-gray-300 px-3.5 py-2 text-sm focus:border-[#E46A2A] focus:outline-none">{{ $includedLines }}</textarea>
+                        <p class="text-[11px] text-gray-400 mt-1">Each non-empty line appears as a bullet in the What's Included section on the service detail page.</p>
+                    </div>
                 </div>
             </div>
 
