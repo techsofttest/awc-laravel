@@ -247,6 +247,12 @@ class AuthController extends Controller
             'company' => ['nullable', 'string', 'max:150'],
             'phone' => ['nullable', 'string', 'max:50'],
             'tax_id' => ['nullable', 'string', 'max:80'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'address_line2' => ['nullable', 'string', 'max:255'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'state' => ['nullable', 'string', 'max:100'],
+            'postal_code' => ['nullable', 'string', 'max:40'],
+            'country' => ['nullable', 'string', 'max:100'],
         ]);
 
         $tokenRecord->user->update($data);
@@ -310,6 +316,12 @@ class AuthController extends Controller
             'company' => $user->company ?? '',
             'phone' => $user->phone ?? '',
             'taxId' => $user->tax_id ?? '',
+            'address' => $user->address ?? '',
+            'addressLine2' => $user->address_line2 ?? '',
+            'city' => $user->city ?? '',
+            'state' => $user->state ?? '',
+            'postalCode' => $user->postal_code ?? '',
+            'country' => $user->country ?? '',
             'avatar' => $user->avatar,
         ];
     }

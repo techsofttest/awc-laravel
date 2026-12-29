@@ -134,6 +134,20 @@ class OrderController extends Controller
                 CartItem::where('user_id', $user->id)
                     ->whereIn('product_id', collect($lineItems)->pluck('product_id')->all())
                     ->delete();
+
+                if (empty(trim((string) $user->address)) && empty(trim((string) $user->city))) {
+                    $user->update([
+                        'address' => $data['address'],
+                        'address_line2' => $data['address_line2'] ?? null,
+                        'city' => $data['city'],
+                        'state' => $data['state'] ?? null,
+                        'postal_code' => $data['postal_code'],
+                        'country' => $data['country'],
+                        'company' => $user->company ?: ($data['company'] ?? null),
+                        'phone' => $user->phone ?: $data['phone'],
+                        'tax_id' => $user->tax_id ?: ($data['tax_id'] ?? null),
+                    ]);
+                }
             }
 
             return $order;

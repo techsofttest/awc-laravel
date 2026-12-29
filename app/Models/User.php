@@ -26,6 +26,12 @@ class User extends Authenticatable
         'company',
         'phone',
         'tax_id',
+        'address',
+        'address_line2',
+        'city',
+        'state',
+        'postal_code',
+        'country',
         'google_id',
         'avatar',
     ];
