@@ -18,6 +18,14 @@ class NewsArticle extends Model
         'link',
         'is_published',
         'sort_order',
+        'meta_title',
+        'meta_description',
+        'meta_keywords',
+        'canonical_url',
+        'robots',
+        'og_title',
+        'og_description',
+        'og_image',
     ];
 
     protected $casts = [

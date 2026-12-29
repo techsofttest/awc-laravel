@@ -20,7 +20,8 @@
         @method('PUT')
 
         <div class="grid lg:grid-cols-3 gap-6 items-start">
-            <div class="lg:col-span-2 bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+            <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/60">
                     <h2 class="text-sm font-semibold text-[#25282A]">Industry Details</h2>
                 </div>
@@ -41,6 +42,9 @@
                                class="w-full rounded-md border border-gray-300 px-3.5 py-2 text-sm focus:border-[#E46A2A] focus:outline-none">
                     </div>
                 </div>
+            </div>
+
+            @include('admin.partials.seo-fields', ['seoModel' => $industry])
             </div>
 
             <div class="space-y-6">

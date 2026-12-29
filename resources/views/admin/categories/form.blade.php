@@ -76,6 +76,8 @@
                                class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-md file:border file:border-gray-300 file:text-xs file:font-medium file:bg-white file:text-gray-700 hover:file:bg-gray-50 cursor-pointer">
                     </div>
                 </div>
+
+                @include('admin.partials.seo-fields', ['seoModel' => $category])
             </div>
 
             <!-- Sidebar Column -->

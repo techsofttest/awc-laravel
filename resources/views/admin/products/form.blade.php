@@ -234,6 +234,8 @@
                         </div>
                     </div>
                 </div>
+
+                @include('admin.partials.seo-fields', ['seoModel' => $product])
             </div>
 
             <!-- Sidebar Column -->

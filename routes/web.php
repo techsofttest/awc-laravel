@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\InquiryController;
 use App\Http\Controllers\Admin\NewsController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\SeoPageController;
 use App\Http\Controllers\Admin\ServiceIndustryController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\UserController;
@@ -39,6 +40,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/cms', [CmsSectionController::class, 'index'])->name('cms.index');
         Route::get('/cms/{cms}/edit', [CmsSectionController::class, 'edit'])->name('cms.edit');
         Route::put('/cms/{cms}', [CmsSectionController::class, 'update'])->name('cms.update');
+
+        // SEO Manager
+        Route::resource('seo', SeoPageController::class)->except(['show']);
 
         // Site & Contact Settings
         Route::get('/settings', [SiteSettingController::class, 'index'])->name('settings.index');

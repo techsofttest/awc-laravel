@@ -61,13 +61,25 @@ class NewsController extends Controller
             'content' => ['nullable', 'string'],
             'link' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['integer'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:1000'],
+            'meta_keywords' => ['nullable', 'string', 'max:1000'],
+            'canonical_url' => ['nullable', 'string', 'max:500'],
+            'robots' => ['nullable', 'string', 'max:100'],
+            'og_title' => ['nullable', 'string', 'max:255'],
+            'og_description' => ['nullable', 'string', 'max:1000'],
+            'og_image' => ['nullable', 'string', 'max:500'],
+            'og_image_file' => ['nullable', 'image', 'max:4096'],
         ]);
 
         if ($imagePath = $this->uploadFile($request, 'image_file', 'news')) {
             $data['image'] = $imagePath;
         }
+        if ($ogPath = $this->uploadFile($request, 'og_image_file', 'seo')) {
+            $data['og_image'] = $ogPath;
+        }
 
-        unset($data['image_file']);
+        unset($data['image_file'], $data['og_image_file']);
 
         return $data;
     }

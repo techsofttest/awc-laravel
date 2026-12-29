@@ -52,6 +52,10 @@
                class="flex items-center gap-3 px-3 py-2 rounded-md transition {{ request()->routeIs('admin.cms.*') ? 'bg-[#E46A2A] text-white font-medium' : 'text-gray-300 hover:bg-white/10' }}">
                 <span>CMS Sections</span>
             </a>
+            <a href="{{ route('admin.seo.index') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-md transition {{ request()->routeIs('admin.seo.*') ? 'bg-[#E46A2A] text-white font-medium' : 'text-gray-300 hover:bg-white/10' }}">
+                <span>SEO Manager</span>
+            </a>
             <a href="{{ route('admin.settings.index') }}"
                class="flex items-center gap-3 px-3 py-2 rounded-md transition {{ request()->routeIs('admin.settings.*') ? 'bg-[#E46A2A] text-white font-medium' : 'text-gray-300 hover:bg-white/10' }}">
                 <span>Contact & Site Settings</span>

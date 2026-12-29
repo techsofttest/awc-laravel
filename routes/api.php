@@ -41,11 +41,14 @@ Route::prefix('v1')->group(function () {
     Route::get('/settings', [FrontendApiController::class, 'settings']);
     Route::get('/cms', [FrontendApiController::class, 'cms']);
     Route::get('/cms/{slug}', [FrontendApiController::class, 'cmsShow']);
+    Route::get('/seo', [FrontendApiController::class, 'seo']);
+    Route::get('/seo/{pageKey}', [FrontendApiController::class, 'seoShow']);
 
     Route::get('/products', [FrontendApiController::class, 'products']);
     Route::get('/products/{idOrSlug}', [FrontendApiController::class, 'productShow']);
 
     Route::get('/categories', [FrontendApiController::class, 'categories']);
+    Route::get('/categories/{idOrSlug}', [FrontendApiController::class, 'categoryShow']);
     Route::get('/brands', [FrontendApiController::class, 'brands']);
     Route::get('/services', [FrontendApiController::class, 'services']);
     Route::get('/services/{idOrSlug}', [FrontendApiController::class, 'serviceShow']);

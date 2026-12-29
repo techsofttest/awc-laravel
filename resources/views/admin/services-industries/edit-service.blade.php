@@ -20,7 +20,8 @@
         @method('PUT')
 
         <div class="grid lg:grid-cols-3 gap-6 items-start">
-            <div class="lg:col-span-2 bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+            <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/60">
                     <h2 class="text-sm font-semibold text-[#25282A]">Service Details</h2>
                 </div>
@@ -57,6 +58,9 @@
                         <p class="text-[11px] text-gray-400 mt-1">Each non-empty line appears as a bullet in the What's Included section on the service detail page.</p>
                     </div>
                 </div>
+            </div>
+
+            @include('admin.partials.seo-fields', ['seoModel' => $service])
             </div>
 
             <div class="space-y-6">

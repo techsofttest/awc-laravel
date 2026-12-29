@@ -109,10 +109,22 @@ class ProductController extends Controller
             'service_docs_files.*.title' => ['nullable', 'string', 'max:150'],
             'service_docs_files.*.existing_path' => ['nullable', 'string', 'max:500'],
             'service_docs_files.*.file' => ['nullable', 'file', 'mimes:pdf,dwg,dxf,zip,doc,docx,png,jpg,jpeg', 'max:20480'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:1000'],
+            'meta_keywords' => ['nullable', 'string', 'max:1000'],
+            'canonical_url' => ['nullable', 'string', 'max:500'],
+            'robots' => ['nullable', 'string', 'max:100'],
+            'og_title' => ['nullable', 'string', 'max:255'],
+            'og_description' => ['nullable', 'string', 'max:1000'],
+            'og_image' => ['nullable', 'string', 'max:500'],
+            'og_image_file' => ['nullable', 'image', 'max:4096'],
         ]);
 
         if ($imagePath = $this->uploadFile($request, 'image_file', 'products')) {
             $data['image'] = $imagePath;
+        }
+        if ($ogPath = $this->uploadFile($request, 'og_image_file', 'seo')) {
+            $data['og_image'] = $ogPath;
         }
 
         $data['key_attributes'] = $this->filterPairs($request->input('key_attributes', []));
@@ -158,6 +170,7 @@ class ProductController extends Controller
 
         unset(
             $data['image_file'],
+            $data['og_image_file'],
             $data['service_docs_summary'],
             $data['service_docs_cta_text'],
             $data['service_docs_cta_link'],

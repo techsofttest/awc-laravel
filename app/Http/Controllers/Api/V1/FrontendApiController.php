@@ -11,6 +11,7 @@ use App\Models\Industry;
 use App\Models\Inquiry;
 use App\Models\NewsArticle;
 use App\Models\Product;
+use App\Models\SeoPage;
 use App\Models\Service;
 use App\Models\SiteSetting;
 use App\Models\Video;
@@ -188,6 +189,29 @@ class FrontendApiController extends Controller
             ->get();
 
         return response()->json(['status' => 'success', 'data' => $categories]);
+    }
+
+    public function categoryShow(string $idOrSlug): JsonResponse
+    {
+        $category = Category::where('is_active', true)
+            ->where(fn ($q) => $q->where('id', $idOrSlug)->orWhere('slug', $idOrSlug))
+            ->firstOrFail();
+
+        return response()->json(['status' => 'success', 'data' => $category]);
+    }
+
+    public function seo(): JsonResponse
+    {
+        $pages = SeoPage::all()->keyBy('page_key');
+
+        return response()->json(['status' => 'success', 'data' => $pages]);
+    }
+
+    public function seoShow(string $pageKey): JsonResponse
+    {
+        $page = SeoPage::where('page_key', $pageKey)->firstOrFail();
+
+        return response()->json(['status' => 'success', 'data' => $page]);
     }
 
     public function brands(): JsonResponse

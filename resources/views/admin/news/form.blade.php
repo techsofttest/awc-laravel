@@ -58,6 +58,8 @@
                         </div>
                     </div>
                 </div>
+
+                @include('admin.partials.seo-fields', ['seoModel' => $article])
             </div>
 
             <!-- Sidebar Column -->

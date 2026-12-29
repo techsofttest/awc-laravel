@@ -58,6 +58,15 @@ class CategoryController extends Controller
             'icon_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,svg', 'max:2048'],
             'image_file' => ['nullable', 'image', 'max:4096'],
             'sort_order' => ['integer'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:1000'],
+            'meta_keywords' => ['nullable', 'string', 'max:1000'],
+            'canonical_url' => ['nullable', 'string', 'max:500'],
+            'robots' => ['nullable', 'string', 'max:100'],
+            'og_title' => ['nullable', 'string', 'max:255'],
+            'og_description' => ['nullable', 'string', 'max:1000'],
+            'og_image' => ['nullable', 'string', 'max:500'],
+            'og_image_file' => ['nullable', 'image', 'max:4096'],
         ]);
 
         if ($iconPath = $this->uploadFile($request, 'icon_file', 'categories/icons')) {
@@ -66,8 +75,11 @@ class CategoryController extends Controller
         if ($imagePath = $this->uploadFile($request, 'image_file', 'categories')) {
             $data['image'] = $imagePath;
         }
+        if ($ogPath = $this->uploadFile($request, 'og_image_file', 'seo')) {
+            $data['og_image'] = $ogPath;
+        }
 
-        unset($data['icon_file'], $data['image_file']);
+        unset($data['icon_file'], $data['image_file'], $data['og_image_file']);
 
         return $data;
     }
