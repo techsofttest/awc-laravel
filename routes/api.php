@@ -10,6 +10,8 @@ Route::prefix('v1')->group(function () {
     // Customer Authentication
     Route::prefix('auth')->group(function () {
         Route::post('/register', [AuthController::class, 'register']);
+        Route::post('/register/verify', [AuthController::class, 'verifyRegistrationOtp']);
+        Route::post('/register/resend-otp', [AuthController::class, 'resendRegistrationOtp']);
         Route::post('/login', [AuthController::class, 'login']);
         Route::post('/otp/request', [AuthController::class, 'requestOtp']);
         Route::post('/otp/verify', [AuthController::class, 'verifyOtp']);

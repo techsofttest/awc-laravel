@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class AuthController extends Controller
@@ -20,19 +21,91 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:150'],
             'password' => ['required', 'string', 'min:8'],
             'company' => ['nullable', 'string', 'max:150'],
             'phone' => ['nullable', 'string', 'max:50'],
         ]);
 
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => strtolower($data['email']),
-            'password' => $data['password'],
-            'company' => $data['company'] ?? null,
-            'phone' => $data['phone'] ?? null,
+        $email = strtolower($data['email']);
+        $existing = User::where('email', $email)->first();
+
+        if ($existing && $existing->email_verified_at) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An account with this email already exists.',
+                'errors' => ['email' => ['The email has already been taken.']],
+            ], 422);
+        }
+
+        if ($existing) {
+            $existing->update([
+                'name' => $data['name'],
+                'password' => $data['password'],
+                'company' => $data['company'] ?? null,
+                'phone' => $data['phone'] ?? null,
+            ]);
+            $user = $existing;
+        } else {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $email,
+                'password' => $data['password'],
+                'company' => $data['company'] ?? null,
+                'phone' => $data['phone'] ?? null,
+            ]);
+        }
+
+        $code = $this->sendEmailOtp($user);
+
+        $response = [
+            'status' => 'success',
+            'requires_verification' => true,
+            'email' => $user->email,
+            'message' => 'A 6-digit verification OTP has been sent to your email.',
+        ];
+
+        if (app()->environment('local')) {
+            $response['dev_otp'] = $code;
+        }
+
+        return response()->json($response, 201);
+    }
+
+    public function verifyRegistrationOtp(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:150'],
+            'otp' => ['required', 'string', 'max:10'],
         ]);
+
+        $email = strtolower($data['email']);
+
+        $record = OtpCode::where('email', $email)
+            ->where('code', $data['otp'])
+            ->whereNull('used_at')
+            ->where('expires_at', '>', now())
+            ->latest()
+            ->first();
+
+        if (! $record) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Invalid or expired verification OTP.',
+            ], 422);
+        }
+
+        $user = User::where('email', $email)->first();
+
+        if (! $user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'User account not found.',
+            ], 404);
+        }
+
+        $record->update(['used_at' => now()]);
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         $token = $this->issueToken($user, 'web');
 
@@ -40,7 +113,36 @@ class AuthController extends Controller
             'status' => 'success',
             'user' => $this->formatUser($user),
             'token' => $token,
-        ], 201);
+        ]);
+    }
+
+    public function resendRegistrationOtp(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:150'],
+        ]);
+
+        $user = User::where('email', strtolower($data['email']))->first();
+
+        if (! $user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'User account not found.',
+            ], 404);
+        }
+
+        $code = $this->sendEmailOtp($user);
+
+        $response = [
+            'status' => 'success',
+            'message' => 'A new verification OTP has been sent to your email.',
+        ];
+
+        if (app()->environment('local')) {
+            $response['dev_otp'] = $code;
+        }
+
+        return response()->json($response);
     }
 
     public function login(Request $request): JsonResponse
@@ -59,6 +161,21 @@ class AuthController extends Controller
             ], 401);
         }
 
+        if (! $user->email_verified_at && ! $user->is_admin) {
+            $code = $this->sendEmailOtp($user);
+            $payload = [
+                'status' => 'error',
+                'requires_verification' => true,
+                'email' => $user->email,
+                'message' => 'Please verify your email address using the OTP sent to your inbox.',
+            ];
+            if (app()->environment('local')) {
+                $payload['dev_otp'] = $code;
+            }
+
+            return response()->json($payload, 403);
+        }
+
         $token = $this->issueToken($user, 'web');
 
         return response()->json([
@@ -66,6 +183,37 @@ class AuthController extends Controller
             'user' => $this->formatUser($user),
             'token' => $token,
         ]);
+    }
+
+    private function sendEmailOtp(User $user): string
+    {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        OtpCode::create([
+            'email' => strtolower($user->email),
+            'code' => $code,
+            'expires_at' => now()->addMinutes(10),
+        ]);
+
+        Log::info("Email verification OTP for {$user->email}: {$code}");
+
+        if (config('mail.mailers.smtp.username')) {
+            try {
+                $body = "Hello {$user->name},\n\n"
+                    . "Your AWC email verification code is: {$code}\n\n"
+                    . "This code expires in 10 minutes.\n\n"
+                    . "If you did not request this, you can safely ignore this email.";
+
+                Mail::raw($body, function ($message) use ($user) {
+                    $message->to($user->email)
+                        ->subject('AWC Account Verification OTP');
+                });
+            } catch (\Throwable $e) {
+                Log::warning('Registration OTP email failed: ' . $e->getMessage());
+            }
+        }
+
+        return $code;
     }
 
     public function requestOtp(Request $request): JsonResponse
