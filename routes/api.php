@@ -56,6 +56,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/news', [FrontendApiController::class, 'news']);
     Route::get('/news/{idOrSlug}', [FrontendApiController::class, 'newsShow']);
     Route::get('/videos', [FrontendApiController::class, 'videos']);
+    Route::get('/resources', [FrontendApiController::class, 'resources']);
 
     Route::post('/inquiries', [FrontendApiController::class, 'storeInquiry']);
 });

@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\InquiryController;
 use App\Http\Controllers\Admin\NewsController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ResourceController;
 use App\Http\Controllers\Admin\SeoPageController;
 use App\Http\Controllers\Admin\ServiceIndustryController;
 use App\Http\Controllers\Admin\SiteSettingController;
@@ -53,9 +54,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('categories', CategoryController::class)->except(['show']);
         Route::resource('brands', BrandController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
 
-        // News & Videos
+        // News, Videos & Resources
         Route::resource('news', NewsController::class)->except(['show']);
         Route::resource('videos', VideoController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('resources', ResourceController::class)->except(['show']);
 
         // Registered Users (non-admin)
         Route::resource('users', UserController::class)->only(['index', 'destroy']);

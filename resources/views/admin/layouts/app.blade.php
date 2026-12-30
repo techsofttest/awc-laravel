@@ -84,6 +84,10 @@
                class="flex items-center gap-3 px-3 py-2 rounded-md transition {{ request()->routeIs('admin.videos.*') ? 'bg-[#E46A2A] text-white font-medium' : 'text-gray-300 hover:bg-white/10' }}">
                 <span>Instructional Videos</span>
             </a>
+            <a href="{{ route('admin.resources.index') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-md transition {{ request()->routeIs('admin.resources.*') ? 'bg-[#E46A2A] text-white font-medium' : 'text-gray-300 hover:bg-white/10' }}">
+                <span>Safety Standards</span>
+            </a>
             <a href="{{ route('admin.services-industries.index') }}"
                class="flex items-center gap-3 px-3 py-2 rounded-md transition {{ request()->routeIs('admin.services-industries.*') ? 'bg-[#E46A2A] text-white font-medium' : 'text-gray-300 hover:bg-white/10' }}">
                 <span>Services & Industries</span>

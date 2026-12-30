@@ -11,6 +11,7 @@ use App\Models\Industry;
 use App\Models\Inquiry;
 use App\Models\NewsArticle;
 use App\Models\Product;
+use App\Models\ResourceItem;
 use App\Models\SeoPage;
 use App\Models\Service;
 use App\Models\SiteSetting;
@@ -265,6 +266,16 @@ class FrontendApiController extends Controller
         $videos = Video::where('is_active', true)->orderBy('sort_order')->get();
 
         return response()->json(['status' => 'success', 'data' => $videos]);
+    }
+
+    public function resources(): JsonResponse
+    {
+        $resources = ResourceItem::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get();
+
+        return response()->json(['status' => 'success', 'data' => $resources]);
     }
 
     public function storeInquiry(Request $request): JsonResponse
