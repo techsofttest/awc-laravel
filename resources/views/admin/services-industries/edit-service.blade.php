@@ -6,16 +6,16 @@
 @section('content')
 <div class="max-w-5xl mx-auto">
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <a href="{{ route('admin.services-industries.index') }}" class="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-[#25282A] transition">
+        <a href="{{ route('admin.services.index') }}" class="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-[#25282A] transition">
             <span>&larr;</span>
-            <span>Back to Services &amp; Industries</span>
+            <span>Back to Lifecycle Services</span>
         </a>
         <span class="px-2.5 py-1 rounded-full text-xs font-medium {{ $service->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600 border border-gray-200' }}">
             {{ $service->is_active ? 'Active' : 'Hidden' }}
         </span>
     </div>
 
-    <form method="POST" action="{{ route('admin.services.update', $service) }}" enctype="multipart/form-data">
+    <form id="service_edit_form" method="POST" action="{{ route('admin.services.update', $service) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -44,18 +44,36 @@
                                   class="w-full rounded-md border border-gray-300 px-3.5 py-2 text-sm focus:border-[#E46A2A] focus:outline-none">{{ old('description', $service->description) }}</textarea>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1.5">Overview Details</label>
-                        <textarea name="overview_details" rows="4" placeholder="Extended technical &amp; field execution overview..."
-                                  class="w-full rounded-md border border-gray-300 px-3.5 py-2 text-sm focus:border-[#E46A2A] focus:outline-none">{{ old('overview_details', $service->overview_details) }}</textarea>
+                        <label class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1.5">Detailed Description</label>
+                        <textarea name="overview_details" id="service_overview_input" class="hidden">{{ old('overview_details', $service->overview_details) }}</textarea>
+                        <div class="rounded-md border border-gray-300 overflow-hidden bg-white">
+                            <div id="service_overview_editor" class="min-h-[200px] text-sm">{!! old('overview_details', $service->overview_details) !!}</div>
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-1">Rich text formatting supported for the detailed service overview.</p>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1.5">What's Included (one item per line)</label>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-semibold uppercase tracking-wide text-gray-600">What's Included (Points)</label>
+                            <button type="button" id="add_included_point_btn"
+                                    class="text-xs font-medium text-[#E46A2A] hover:underline">+ Add Point</button>
+                        </div>
                         @php
-                            $includedLines = old('whats_included_text', is_array($service->whats_included) ? implode("\n", $service->whats_included) : '');
+                            $includedPoints = old('whats_included', is_array($service->whats_included) ? $service->whats_included : []);
+                            if (empty($includedPoints)) {
+                                $includedPoints = [''];
+                            }
                         @endphp
-                        <textarea name="whats_included_text" rows="5" placeholder="On-site inspection &amp; mechanical assessment&#10;EN / ISO 9001 safety compliance reporting&#10;Genuine OEM spare parts &amp; calibration"
-                                  class="w-full rounded-md border border-gray-300 px-3.5 py-2 text-sm focus:border-[#E46A2A] focus:outline-none">{{ $includedLines }}</textarea>
-                        <p class="text-[11px] text-gray-400 mt-1">Each non-empty line appears as a bullet in the What's Included section on the service detail page.</p>
+                        <div id="whats_included_list" class="space-y-2">
+                            @foreach($includedPoints as $point)
+                                <div class="flex items-center gap-2 included-point-row">
+                                    <span class="text-[#E46A2A] font-bold text-sm">&bull;</span>
+                                    <input type="text" name="whats_included[]" value="{{ $point }}"
+                                           placeholder="e.g. On-site inspection &amp; mechanical assessment"
+                                           class="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-[#E46A2A] focus:outline-none">
+                                    <button type="button" class="remove-point-btn px-2.5 py-2 text-xs text-red-600 hover:bg-red-50 rounded transition">Remove</button>
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
             </div>
@@ -104,12 +122,73 @@
                 </div>
 
                 <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-5 flex items-center justify-between gap-3">
-                    <a href="{{ route('admin.services-industries.index') }}" class="px-4 py-2 rounded-md border border-gray-300 text-sm text-gray-700 hover:bg-gray-50 transition">Cancel</a>
+                    <a href="{{ route('admin.services.index') }}" class="px-4 py-2 rounded-md border border-gray-300 text-sm text-gray-700 hover:bg-gray-50 transition">Cancel</a>
                     <button type="submit" class="flex-1 bg-[#E46A2A] hover:bg-[#C95720] text-white px-5 py-2 rounded-md text-sm font-medium shadow-sm transition">Save Service</button>
                 </div>
             </div>
         </div>
     </form>
 </div>
+
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const editorEl = document.getElementById('service_overview_editor');
+    const hiddenInput = document.getElementById('service_overview_input');
+    const formEl = document.getElementById('service_edit_form');
+
+    if (editorEl && hiddenInput && typeof Quill !== 'undefined') {
+        const quill = new Quill(editorEl, {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    [{ header: [2, 3, false] }],
+                    ['bold', 'italic', 'underline'],
+                    [{ list: 'ordered' }, { list: 'bullet' }],
+                    ['link', 'clean']
+                ]
+            }
+        });
+
+        const syncOverview = function () {
+            const html = quill.getSemanticHTML ? quill.getSemanticHTML() : quill.root.innerHTML;
+            hiddenInput.value = quill.getText().trim() === '' ? '' : html;
+        };
+
+        quill.on('text-change', syncOverview);
+        if (formEl) {
+            formEl.addEventListener('submit', syncOverview);
+        }
+    }
+
+    const listEl = document.getElementById('whats_included_list');
+    const addBtn = document.getElementById('add_included_point_btn');
+
+    if (listEl && addBtn) {
+        addBtn.addEventListener('click', function () {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2 included-point-row';
+            row.innerHTML = '<span class="text-[#E46A2A] font-bold text-sm">&bull;</span>' +
+                '<input type="text" name="whats_included[]" placeholder="Enter included item..." class="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-[#E46A2A] focus:outline-none">' +
+                '<button type="button" class="remove-point-btn px-2.5 py-2 text-xs text-red-600 hover:bg-red-50 rounded transition">Remove</button>';
+            listEl.appendChild(row);
+        });
+
+        listEl.addEventListener('click', function (e) {
+            if (e.target && e.target.classList.contains('remove-point-btn')) {
+                const rows = listEl.querySelectorAll('.included-point-row');
+                const row = e.target.closest('.included-point-row');
+                if (rows.length > 1) {
+                    row.remove();
+                } else if (row) {
+                    const input = row.querySelector('input');
+                    if (input) input.value = '';
+                }
+            }
+        });
+    }
+});
+</script>
 @endsection
 

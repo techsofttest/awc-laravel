@@ -88,9 +88,13 @@
                class="flex items-center gap-3 px-3 py-2 rounded-md transition {{ request()->routeIs('admin.resources.*') ? 'bg-[#E46A2A] text-white font-medium' : 'text-gray-300 hover:bg-white/10' }}">
                 <span>Safety Standards</span>
             </a>
-            <a href="{{ route('admin.services-industries.index') }}"
-               class="flex items-center gap-3 px-3 py-2 rounded-md transition {{ request()->routeIs('admin.services-industries.*') ? 'bg-[#E46A2A] text-white font-medium' : 'text-gray-300 hover:bg-white/10' }}">
-                <span>Services & Industries</span>
+            <a href="{{ route('admin.services.index') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-md transition {{ request()->routeIs('admin.services.*') ? 'bg-[#E46A2A] text-white font-medium' : 'text-gray-300 hover:bg-white/10' }}">
+                <span>Lifecycle Services</span>
+            </a>
+            <a href="{{ route('admin.industries.index') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-md transition {{ request()->routeIs('admin.industries.*') ? 'bg-[#E46A2A] text-white font-medium' : 'text-gray-300 hover:bg-white/10' }}">
+                <span>Industries Served</span>
             </a>
 
             <div class="pt-3 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Customers</div>

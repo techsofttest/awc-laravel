@@ -12,12 +12,23 @@ use Illuminate\View\View;
 
 class ServiceIndustryController extends Controller
 {
-    public function index(): View
+    public function index(): RedirectResponse
+    {
+        return redirect()->route('admin.services.index');
+    }
+
+    public function servicesIndex(): View
     {
         $services = Service::orderBy('sort_order')->orderBy('id')->get();
+
+        return view('admin.services-industries.services-index', compact('services'));
+    }
+
+    public function industriesIndex(): View
+    {
         $industries = Industry::orderBy('sort_order')->orderBy('id')->get();
 
-        return view('admin.services-industries.index', compact('services', 'industries'));
+        return view('admin.services-industries.industries-index', compact('industries'));
     }
 
     public function storeService(Request $request): RedirectResponse
@@ -27,7 +38,7 @@ class ServiceIndustryController extends Controller
         $data['is_active'] = true;
         Service::create($data);
 
-        return redirect()->route('admin.services-industries.index')->with('success', 'Service added.');
+        return redirect()->route('admin.services.index')->with('success', 'Service added.');
     }
 
     public function editService(Service $service): View
@@ -42,14 +53,14 @@ class ServiceIndustryController extends Controller
         $data['is_active'] = $request->boolean('is_active');
         $service->update($data);
 
-        return redirect()->route('admin.services-industries.index')->with('success', 'Service updated.');
+        return redirect()->route('admin.services.index')->with('success', 'Service updated.');
     }
 
     public function destroyService(Service $service): RedirectResponse
     {
         $service->delete();
 
-        return redirect()->route('admin.services-industries.index')->with('success', 'Service deleted.');
+        return redirect()->route('admin.services.index')->with('success', 'Service deleted.');
     }
 
     public function storeIndustry(Request $request): RedirectResponse
@@ -59,7 +70,7 @@ class ServiceIndustryController extends Controller
         $data['is_active'] = true;
         Industry::create($data);
 
-        return redirect()->route('admin.services-industries.index')->with('success', 'Industry added.');
+        return redirect()->route('admin.industries.index')->with('success', 'Industry added.');
     }
 
     public function editIndustry(Industry $industry): View
@@ -74,7 +85,7 @@ class ServiceIndustryController extends Controller
         $data['is_active'] = $request->boolean('is_active');
         $industry->update($data);
 
-        return redirect()->route('admin.services-industries.index')->with('success', 'Industry updated.');
+        return redirect()->route('admin.industries.index')->with('success', 'Industry updated.');
     }
 
     private function validateService(Request $request): array
@@ -84,6 +95,8 @@ class ServiceIndustryController extends Controller
             'title' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string'],
             'overview_details' => ['nullable', 'string'],
+            'whats_included' => ['nullable', 'array'],
+            'whats_included.*' => ['nullable', 'string', 'max:500'],
             'whats_included_text' => ['nullable', 'string'],
             'image_file' => ['nullable', 'image', 'max:4096'],
             'image_url' => ['nullable', 'string', 'max:500'],
@@ -99,7 +112,10 @@ class ServiceIndustryController extends Controller
             'og_image_file' => ['nullable', 'image', 'max:4096'],
         ]);
 
-        if (array_key_exists('whats_included_text', $data)) {
+        if ($request->has('whats_included')) {
+            $items = array_values(array_filter(array_map('trim', (array) $request->input('whats_included', [])), fn ($v) => $v !== ''));
+            $data['whats_included'] = count($items) > 0 ? $items : null;
+        } elseif (array_key_exists('whats_included_text', $data)) {
             $lines = preg_split('/\r\n|\r|\n/', (string) $data['whats_included_text']);
             $items = array_values(array_filter(array_map('trim', $lines ?: []), fn ($v) => $v !== ''));
             $data['whats_included'] = count($items) > 0 ? $items : null;
@@ -167,6 +183,6 @@ class ServiceIndustryController extends Controller
     {
         $industry->delete();
 
-        return redirect()->route('admin.services-industries.index')->with('success', 'Industry deleted.');
+        return redirect()->route('admin.industries.index')->with('success', 'Industry deleted.');
     }
 }

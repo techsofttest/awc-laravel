@@ -6,9 +6,9 @@
 @section('content')
 <div class="max-w-5xl mx-auto">
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <a href="{{ route('admin.services-industries.index') }}" class="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-[#25282A] transition">
+        <a href="{{ route('admin.industries.index') }}" class="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-[#25282A] transition">
             <span>&larr;</span>
-            <span>Back to Services &amp; Industries</span>
+            <span>Back to Industries Served</span>
         </a>
         <span class="px-2.5 py-1 rounded-full text-xs font-medium {{ $industry->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600 border border-gray-200' }}">
             {{ $industry->is_active ? 'Active' : 'Hidden' }}
@@ -88,7 +88,7 @@
                 </div>
 
                 <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-5 flex items-center justify-between gap-3">
-                    <a href="{{ route('admin.services-industries.index') }}" class="px-4 py-2 rounded-md border border-gray-300 text-sm text-gray-700 hover:bg-gray-50 transition">Cancel</a>
+                    <a href="{{ route('admin.industries.index') }}" class="px-4 py-2 rounded-md border border-gray-300 text-sm text-gray-700 hover:bg-gray-50 transition">Cancel</a>
                     <button type="submit" class="flex-1 bg-[#E46A2A] hover:bg-[#C95720] text-white px-5 py-2 rounded-md text-sm font-medium shadow-sm transition">Save Industry</button>
                 </div>
             </div>

@@ -67,10 +67,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Services & Industries
         Route::get('/services-industries', [ServiceIndustryController::class, 'index'])->name('services-industries.index');
+        Route::get('/services', [ServiceIndustryController::class, 'servicesIndex'])->name('services.index');
         Route::post('/services', [ServiceIndustryController::class, 'storeService'])->name('services.store');
         Route::get('/services/{service}/edit', [ServiceIndustryController::class, 'editService'])->name('services.edit');
         Route::put('/services/{service}', [ServiceIndustryController::class, 'updateService'])->name('services.update');
         Route::delete('/services/{service}', [ServiceIndustryController::class, 'destroyService'])->name('services.destroy');
+        Route::get('/industries', [ServiceIndustryController::class, 'industriesIndex'])->name('industries.index');
         Route::post('/industries', [ServiceIndustryController::class, 'storeIndustry'])->name('industries.store');
         Route::get('/industries/{industry}/edit', [ServiceIndustryController::class, 'editIndustry'])->name('industries.edit');
         Route::put('/industries/{industry}', [ServiceIndustryController::class, 'updateIndustry'])->name('industries.update');
