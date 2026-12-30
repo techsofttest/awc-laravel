@@ -291,6 +291,7 @@ class FrontendApiController extends Controller
                     . "Email: {$inquiry->email}\n"
                     . ($inquiry->company ? "Company: {$inquiry->company}\n" : '')
                     . ($inquiry->phone ? "Phone: {$inquiry->phone}\n" : '')
+                    . ($inquiry->product_code ? "Product Code: {$inquiry->product_code}\n" : '')
                     . ($inquiry->subject ? "Subject: {$inquiry->subject}\n" : '')
                     . "\nMessage:\n{$inquiry->message}\n";
 
